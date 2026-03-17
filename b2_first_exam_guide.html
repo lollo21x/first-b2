@@ -1,0 +1,502 @@
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans);color:var(--color-text-primary)}
+.wrap{max-width:720px;margin:0 auto;padding:1rem 0 3rem}
+.nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:2rem;position:sticky;top:0;background:var(--color-background-primary);padding:10px 0;border-bottom:0.5px solid var(--color-border-tertiary);z-index:10}
+.nav button{font-size:12px;padding:5px 11px;border:0.5px solid var(--color-border-secondary);border-radius:20px;background:transparent;color:var(--color-text-secondary);cursor:pointer;transition:all .2s;font-family:var(--font-sans)}
+.nav button:hover{background:var(--color-background-secondary)}
+.nav button.active{background:var(--color-text-primary);color:var(--color-background-primary);border-color:transparent}
+.section{display:none}.section.active{display:block}
+.hero{margin-bottom:2rem}
+.hero h1{font-size:22px;font-weight:500;margin-bottom:6px}
+.hero p{font-size:14px;color:var(--color-text-secondary);line-height:1.7}
+.overview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:1.5rem}
+@media(min-width:500px){.overview-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.stat-card{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px 14px}
+.stat-card .label{font-size:12px;color:var(--color-text-secondary);margin-bottom:4px}
+.stat-card .val{font-size:18px;font-weight:500}
+.skill-header{display:flex;align-items:flex-start;gap:12px;margin-bottom:1.5rem;padding:16px;border-radius:var(--border-radius-lg);border:0.5px solid var(--color-border-tertiary)}
+.skill-badge{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.skill-header h2{font-size:18px;font-weight:500;margin-bottom:4px}
+.skill-header p{font-size:13px;color:var(--color-text-secondary);line-height:1.6}
+.part-card{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);margin-bottom:12px;overflow:hidden}
+.part-head{padding:12px 16px;display:flex;align-items:center;gap:12px;cursor:pointer;user-select:none}
+.part-head:hover{background:var(--color-background-secondary)}
+.part-num{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;flex-shrink:0}
+.part-head .ptitle{font-size:14px;font-weight:500;flex:1}
+.part-head .pmeta{font-size:12px;color:var(--color-text-secondary)}
+.part-head .chevron{font-size:11px;color:var(--color-text-tertiary);transition:transform .2s}
+.part-head.open .chevron{transform:rotate(180deg)}
+.part-body{display:none;padding:0 16px 16px;font-size:13px;line-height:1.75;color:var(--color-text-secondary);border-top:0.5px solid var(--color-border-tertiary)}
+.part-body.open{display:block}
+.part-body h4{font-size:13px;font-weight:500;color:var(--color-text-primary);margin:12px 0 6px}
+.part-body ul{padding-left:16px}
+.part-body ul li{margin-bottom:4px}
+.part-body p{margin-bottom:8px}
+.tip-box{background:var(--color-background-info);border:0.5px solid var(--color-border-info);border-radius:var(--border-radius-md);padding:10px 14px;margin-top:12px}
+.tip-box p{font-size:12px;color:var(--color-text-info);margin:0;line-height:1.6}
+.tip-box strong{font-weight:500}
+.warn-box{background:var(--color-background-warning);border:0.5px solid var(--color-border-warning);border-radius:var(--border-radius-md);padding:10px 14px;margin-top:12px}
+.warn-box p{font-size:12px;color:var(--color-text-warning);margin:0;line-height:1.6}
+.bring-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.bring-card{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:14px 16px}
+.bring-card .icon{font-size:16px;margin-bottom:8px}
+.bring-card h4{font-size:13px;font-weight:500;margin-bottom:6px}
+.bring-card ul{padding-left:14px;font-size:12px;color:var(--color-text-secondary);line-height:1.8}
+.score-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}
+.score-table th{text-align:left;padding:8px 10px;font-weight:500;border-bottom:0.5px solid var(--color-border-secondary);font-size:12px;color:var(--color-text-secondary)}
+.score-table td{padding:8px 10px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:500}
+.badge-r{background:var(--color-background-danger);color:var(--color-text-danger)}
+.badge-w{background:var(--color-background-success);color:var(--color-text-success)}
+.badge-l{background:var(--color-background-info);color:var(--color-text-info)}
+.badge-s{background:var(--color-background-warning);color:var(--color-text-warning)}
+</style>
+
+<div class="wrap">
+<div class="nav" id="nav">
+  <button class="active" onclick="show('overview',this)">Panoramica</button>
+  <button onclick="show('reading',this)">Reading & Use of English</button>
+  <button onclick="show('writing',this)">Writing</button>
+  <button onclick="show('listening',this)">Listening</button>
+  <button onclick="show('speaking',this)">Speaking</button>
+  <button onclick="show('bring',this)">Cosa portare</button>
+</div>
+
+<div id="overview" class="section active">
+  <div class="hero">
+    <h1>Cambridge B2 First (FCE)</h1>
+    <p>Guida completa alla struttura dell'esame. Clicca su ciascuna sezione per esplorare i dettagli, i consigli e cosa aspettarti il giorno dell'esame.</p>
+  </div>
+  <div class="overview-grid">
+    <div class="stat-card"><div class="label">Livello QCER</div><div class="val">B2</div></div>
+    <div class="stat-card"><div class="label">Componenti</div><div class="val">4</div></div>
+    <div class="stat-card"><div class="label">Durata totale</div><div class="val">~3h 30m</div></div>
+    <div class="stat-card"><div class="label">Punteggio min.</div><div class="val">160/210</div></div>
+  </div>
+  <table class="score-table">
+    <thead><tr><th>Componente</th><th>Durata</th><th>Domande</th><th>Peso</th></tr></thead>
+    <tbody>
+      <tr><td><span class="badge badge-r">Reading & Use of English</span></td><td>1h 15min</td><td>52</td><td>40%</td></tr>
+      <tr><td><span class="badge badge-w">Writing</span></td><td>1h 20min</td><td>2 tasks</td><td>20%</td></tr>
+      <tr><td><span class="badge badge-l">Listening</span></td><td>~40min</td><td>30</td><td>20%</td></tr>
+      <tr><td><span class="badge badge-s">Speaking</span></td><td>14min</td><td>4 parts</td><td>20%</td></tr>
+    </tbody>
+  </table>
+  <div class="tip-box" style="margin-top:16px"><p><strong>Scala di voto Cambridge:</strong> il punteggio finale va da 142 a 210. Score 160–170 = B2 (pass), 180–190 = B2 (grade A), 191–210 = C1. Sotto 160 = fail, ma se superi 142 ottieni una certificazione B1.</p></div>
+</div>
+
+<div id="reading" class="section">
+  <div class="skill-header">
+    <div class="skill-badge" style="background:var(--color-background-danger)">📖</div>
+    <div>
+      <h2>Reading & Use of English</h2>
+      <p>1h 15min · 7 parti · 52 domande · 40% del punteggio totale<br>Testa vocabolario, grammatica, comprensione del testo e struttura.</p>
+    </div>
+  </div>
+
+  <div class="part-card">
+    <div class="part-head" onclick="toggle(this)">
+      <div class="part-num" style="background:var(--color-background-danger);color:var(--color-text-danger)">1</div>
+      <div class="ptitle">Multiple choice cloze</div>
+      <div class="pmeta">8 gap · 4 opzioni · Vocabolario</div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="part-body">
+      <p>Un testo di circa 150–200 parole con 8 spazi vuoti. Per ogni spazio hai 4 opzioni (A, B, C, D) da scegliere.</p>
+      <h4>Cosa testa</h4>
+      <ul><li>Phrasal verbs (es. <em>give up, put off, look into</em>)</li><li>Collocazioni (es. <em>make a decision, heavy rain</em>)</li><li>Espressioni fisse e idiomi</li><li>Preposizioni dopo verbi/aggettivi (es. <em>depend on, interested in</em>)</li></ul>
+      <h4>Come prepararsi</h4>
+      <ul><li>Leggi molto in inglese e annota le collocazioni</li><li>Studia le phrasal verbs per topic (travel, work, feelings…)</li><li>Usa Cambridge Vocabulary in Use B1/B2</li></ul>
+      <div class="tip-box"><p><strong>Strategia:</strong> leggi la frase completa prima di scegliere. Spesso la risposta sbagliata ha significato simile ma si usa in contesti diversi.</p></div>
+    </div>
+  </div>
+
+  <div class="part-card">
+    <div class="part-head" onclick="toggle(this)">
+      <div class="part-num" style="background:var(--color-background-danger);color:var(--color-text-danger)">2</div>
+      <div class="ptitle">Open cloze</div>
+      <div class="pmeta">8 gap · No opzioni · Grammatica + Vocabolario</div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="part-body">
+      <p>Un testo con 8 spazi vuoti: non hai opzioni, devi inserire la parola corretta. Di solito una sola parola.</p>
+      <h4>Cosa testa</h4>
+      <ul><li>Articoli (a, an, the), preposizioni, congiunzioni</li><li>Pronomi relativi (which, whose, who…)</li><li>Ausiliari e modali (might, should, would…)</li><li>Quantificatori (both, neither, each…)</li></ul>
+      <h4>Come prepararsi</h4>
+      <ul><li>Rivedi la grammatica B1/B2: condizionali, passivi, reported speech</li><li>Fai pratica con testi gapped da Cambridge</li><li>Impara le linking words (although, however, despite…)</li></ul>
+      <div class="tip-box"><p><strong>Strategia:</strong> guarda sempre il contesto prima e dopo lo spazio. Spesso lo spazio fa parte di una struttura grammaticale riconoscibile.</p></div>
+    </div>
+  </div>
+
+  <div class="part-card">
+    <div class="part-head" onclick="toggle(this)">
+      <div class="part-num" style="background:var(--color-background-danger);color:var(--color-text-danger)">3</div>
+      <div class="ptitle">Word formation</div>
+      <div class="pmeta">8 gap · Parola radice data · Morfologia</div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="part-body">
+      <p>Un testo con 8 spazi. A destra di ogni riga c'è la parola radice (es. DECIDE). Devi trasformarla nella forma corretta (es. <em>decision</em>).</p>
+      <h4>Cosa testa</h4>
+      <ul><li>Sostantivazione: -tion, -ment, -ness, -ity, -er/-or</li><li>Aggettivazione: -ful, -less, -ive, -al, -ous</li><li>Avverbi: -ly</li><li>Prefissi negativi: un-, in-, im-, dis-, mis-, over-, under-</li></ul>
+      <h4>Come prepararsi</h4>
+      <ul><li>Studia le word families (decide → decision → decisive → decidedly)</li><li>Impara i prefissi negativi più comuni</li><li>Attenzione ai plurali irregolari e alle forme doppie (economy → economic vs. economical)</li></ul>
+      <div class="tip-box"><p><strong>Strategia:</strong> controlla sempre se la parola deve essere positiva o negativa in base al contesto della frase.</p></div>
+    </div>
+  </div>
+
+  <div class="part-card">
+    <div class="part-head" onclick="toggle(this)">
+      <div class="part-num" style="background:var(--color-background-danger);color:var(--color-text-danger)">4</div>
+      <div class="ptitle">Key word transformations</div>
+      <div class="pmeta">6 domande · 2–5 parole · Grammatica + Vocabolario</div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="part-body">
+      <p>Devi riscrivere una frase usando una parola chiave fornita (key word), senza cambiarla, usando da 2 a 5 parole in totale (inclusa la key word).</p>
+      <h4>Strutture grammaticali frequenti</h4>
+      <ul><li>Reported speech (He said he <em>had been</em>…)</li><li>Passivo (They built it → It <em>was built</em>…)</li><li>Comparativi (not as tall as → <em>shorter than</em>)</li><li>Causativo (have/get something done)</li><li>Wish/If only + past/perfect</li><li>Phrasal verb ↔ espressione formale equivalente</li></ul>
+      <h4>Come prepararsi</h4>
+      <ul><li>Impara le trasformazioni tipiche a coppie (es. so…that = too…to)</li><li>Fai abbondante pratica con esercizi specifici di key word transformation</li></ul>
+      <div class="tip-box"><p><strong>Strategia:</strong> conta le parole. Non puoi usare più di 5 parole. Non puoi modificare la key word (né dividerla in due parole). Contractions contano come 2 parole (don't = do + not).</p></div>
+    </div>
+  </div>
+
+  <div class="part-card">
+    <div class="part-head" onclick="toggle(this)">
+      <div class="part-num" style="background:var(--color-background-danger);color:var(--color-text-danger)">5</div>
+      <div class="ptitle">Multiple choice (long text)</div>
+      <div class="pmeta">6 domande · 4 opzioni · Comprensione approfondita</div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="part-body">
+      <p>Un testo lungo (~550–600 parole): articolo, saggio, narrativa. Segue una serie di 6 domande a scelta multipla (A, B, C, D).</p>
+      <h4>Cosa testa</h4>
+      <ul><li>Comprensione dettagliata e specifica</li><li>Capire l'opinione, l'atteggiamento e il tono dell'autore</li><li>Inferenze e significati impliciti</li><li>Comprensione del registro e dello stile</li></ul>
+      <h4>Come prepararsi</h4>
+      <ul><li>Leggi testi in inglese su temi vari (scienza, cultura, ambiente, psicologia)</li><li>Impara a distinguere informazione esplicita da implicita</li><li>Attenzione ai "distractor": opzioni che usano parole del testo ma con significato distorto</li></ul>
+      <div class="tip-box"><p><strong>Strategia:</strong> leggi prima le domande (non le opzioni), poi il testo. Così sai cosa cercare. Torna al testo per ogni risposta — non affidarti alla memoria.</p></div>
+    </div>
+  </div>
+
+  <div class="part-card">
+    <div class="part-head" onclick="toggle(this)">
+      <div class="part-num" style="background:var(--color-background-danger);color:var(--color-text-danger)">6</div>
+      <div class="ptitle">Gapped text</div>
+      <div class="pmeta">6 gap · 7 frasi/paragrafi · Coesione testuale</div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="part-body">
+      <p>Un testo con 6 frasi o paragrafi rimossi. Devi reinserirli nel posto corretto tra 7 opzioni (una è extra e non si usa).</p>
+      <h4>Cosa testa</h4>
+      <ul><li>Riferimenti pronominali (he, she, they, it, this, these…)</li><li>Connettori logici (however, therefore, as a result…)</li><li>Coerenza tematica e narrativa</li><li>Comprensione della struttura del testo</li></ul>
+      <h4>Come prepararsi</h4>
+      <ul><li>Impara a riconoscere i reference words e come collegano frasi</li><li>Pratica con testi gapped di Cambridge official practice tests</li></ul>
+      <div class="tip-box"><p><strong>Strategia:</strong> cerca parole chiave prima e dopo ogni gap. I pronomi e i sinonimi sono la chiave. Controlla sempre che l'opzione scelta si colleghi bene sia alla frase precedente che a quella successiva.</p></div>
+    </div>
+  </div>
+
+  <div class="part-card">
+    <div class="part-head" onclick="toggle(this)">
+      <div class="part-num" style="background:var(--color-background-danger);color:var(--color-text-danger)">7</div>
+      <div class="ptitle">Multiple matching</div>
+      <div class="pmeta">10 domande · Più testi/sezioni · Lettura selettiva</div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="part-body">
+      <p>Un testo lungo diviso in sezioni (o più testi brevi di autori diversi). Devi abbinare 10 affermazioni alla sezione/persona corretta.</p>
+      <h4>Cosa testa</h4>
+      <ul><li>Scanning: trovare informazioni specifiche rapidamente</li><li>Riconoscimento di parafrasature e sinonimi</li><li>Comprensione di opinioni e punti di vista di persone diverse</li></ul>
+      <h4>Come prepararsi</h4>
+      <ul><li>Allenati a fare scanning (non leggere parola per parola)</li><li>Impara a riconoscere i sinonimi: la domanda non userà le stesse parole del testo</li></ul>
+      <div class="tip-box"><p><strong>Strategia:</strong> leggi le 10 domande prima, poi scorri ogni sezione cercando le informazioni corrispondenti. Evidenzia o annota il numero della domanda accanto alla sezione nel testo.</p></div>
+    </div>
+  </div>
+</div>
+
+<div id="writing" class="section">
+  <div class="skill-header">
+    <div class="skill-badge" style="background:var(--color-background-success)">✍️</div>
+    <div>
+      <h2>Writing</h2>
+      <p>1h 20min · 2 task · 140–190 parole ciascuno · 20% del punteggio totale<br>Valutato su: Content, Communicative Achievement, Organisation, Language.</p>
+    </div>
+  </div>
+
+  <div class="part-card">
+    <div class="part-head" onclick="toggle(this)">
+      <div class="part-num" style="background:var(--color-background-success);color:var(--color-text-success)">1</div>
+      <div class="ptitle">Essay (obbligatorio)</div>
+      <div class="pmeta">140–190 parole · Formale · Argomentativo</div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="part-body">
+      <p>Ti vengono dati due punti (ideas) su un tema. Devi scrivere un saggio discutendo entrambi i punti e aggiungendo una tua idea. Il saggio deve avere una struttura argomentativa chiara.</p>
+      <h4>Struttura ideale</h4>
+      <ul>
+        <li><strong>Introduzione</strong> (2–3 frasi): introduci il tema, non esprimere ancora la tua opinione</li>
+        <li><strong>Paragrafo 1</strong>: sviluppa il primo punto con esempi o spiegazioni</li>
+        <li><strong>Paragrafo 2</strong>: sviluppa il secondo punto</li>
+        <li><strong>Paragrafo 3 (opzionale)</strong>: il tuo punto aggiuntivo</li>
+        <li><strong>Conclusione</strong>: riassumi e dai il tuo punto di vista</li>
+      </ul>
+      <h4>Criteri di valutazione</h4>
+      <ul><li>Registro formale o semiformale, mai colloquiale</li><li>Uso di linkers (Furthermore, However, In contrast, To conclude…)</li><li>Varietà lessicale e strutture grammaticali variate</li><li>Risposta al task: devi trattare entrambi i punti dati</li></ul>
+      <div class="tip-box"><p><strong>Strategia:</strong> dedica 5 minuti a pianificare. Scrivi una bozza veloce, poi rileggi per correggere errori. Il numero di parole è importante: sotto 140 penalizza, sopra 190 non penalizza ma perde qualità.</p></div>
+    </div>
+  </div>
+
+  <div class="part-card">
+    <div class="part-head" onclick="toggle(this)">
+      <div class="part-num" style="background:var(--color-background-success);color:var(--color-text-success)">2</div>
+      <div class="ptitle">Task a scelta (1 di 3)</div>
+      <div class="pmeta">140–190 parole · Registro variabile</div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="part-body">
+      <p>Scegli uno tra 3 task. I tipi possibili sono:</p>
+      <h4>Email / Letter</h4>
+      <ul><li>Formale o informale a seconda del contesto</li><li>Saluti e chiusure appropriate (Dear Mr Smith… / Yours sincerely / Hi Tom… / Best wishes)</li><li>Risposta diretta ai punti richiesti nella traccia</li></ul>
+      <h4>Article</h4>
+      <ul><li>Titolo accattivante</li><li>Tono coinvolgente, uso del "you" per il lettore</li><li>Domande retoriche, aneddoti, opinioni personali</li><li>Target: lettori di una rivista o blog</li></ul>
+      <h4>Report</h4>
+      <ul><li>Registro formale, headings obbligatori (Introduction, Findings, Recommendation…)</li><li>Dati e fatti, no opinioni personali (o misurate)</li><li>Bullet points o paragrafi brevi</li></ul>
+      <h4>Review</h4>
+      <ul><li>Recensione di film, libro, ristorante, evento…</li><li>Descrivere + valutare + raccomandare (o no)</li><li>Tono semi-formale, linguaggio valutativo (outstanding, disappointing, highly recommended)</li></ul>
+      <div class="tip-box"><p><strong>Strategia:</strong> scegli il tipo di testo che conosci meglio, non quello che sembra più facile dalla traccia. La familiarità con le convenzioni del genere è fondamentale per il punteggio.</p></div>
+      <div class="warn-box"><p>Ogni tipo di testo ha convenzioni specifiche (apertura, chiusura, registro, struttura). Non mescolare stili — un report scritto come email perde punti su Communicative Achievement.</p></div>
+    </div>
+  </div>
+</div>
+
+<div id="listening" class="section">
+  <div class="skill-header">
+    <div class="skill-badge" style="background:var(--color-background-info)">🎧</div>
+    <div>
+      <h2>Listening</h2>
+      <p>~40 minuti (+ 5 min per trasferire risposte) · 4 parti · 30 domande · 20% del punteggio<br>Ogni recording viene riprodotto due volte.</p>
+    </div>
+  </div>
+
+  <div class="part-card">
+    <div class="part-head" onclick="toggle(this)">
+      <div class="part-num" style="background:var(--color-background-info);color:var(--color-text-info)">1</div>
+      <div class="ptitle">Multiple choice (estratti brevi)</div>
+      <div class="pmeta">8 estratti · 1 domanda ciascuno · 3 opzioni</div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="part-body">
+      <p>8 brevi recording indipendenti (monologhi o dialoghi, 30–45 sec). Per ciascuno rispondi a 1 domanda con 3 opzioni (A, B, C).</p>
+      <h4>Cosa testa</h4>
+      <ul><li>Gist: capire l'idea principale o il contesto</li><li>Funzione comunicativa (informare, persuadere, lamentarsi…)</li><li>Atteggiamento ed emozione del parlante</li><li>Opinioni e relazioni tra i parlanti</li></ul>
+      <h4>Come prepararsi</h4>
+      <ul><li>Ascolta podcast, radio BBC, conversazioni native su vari temi</li><li>Esercitati a distinguere intenzione e atteggiamento dal tono</li></ul>
+      <div class="tip-box"><p><strong>Strategia:</strong> leggi la domanda e le opzioni nei 30 secondi che ti danno prima di ogni traccia. Non lasciarti ingannare da parole del testo che compaiono nelle opzioni sbagliate.</p></div>
+    </div>
+  </div>
+
+  <div class="part-card">
+    <div class="part-head" onclick="toggle(this)">
+      <div class="part-num" style="background:var(--color-background-info);color:var(--color-text-info)">2</div>
+      <div class="ptitle">Sentence completion</div>
+      <div class="pmeta">1 monologo lungo · 10 frasi · 1–3 parole/numero</div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="part-body">
+      <p>Un monologo più lungo (~3 min): conferenza, presentazione, guida. Devi completare 10 frasi con informazioni specifiche (max 3 parole).</p>
+      <h4>Cosa testa</h4>
+      <ul><li>Identificare informazioni fattuali e dettagli specifici</li><li>Numeri, date, nomi, luoghi, quantità</li><li>Seguire una struttura lineare del discorso</li></ul>
+      <h4>Come prepararsi</h4>
+      <ul><li>Pratica il note-taking su monologhi lunghi</li><li>Attenzione allo spelling: errori ortografici gravi non vengono accettati</li></ul>
+      <div class="tip-box"><p><strong>Strategia:</strong> scrivi esattamente le parole che senti — non riformulare. Le risposte sono sempre informazioni esplicite, non da inferire. Controlla lo spelling nella seconda riproduzione.</p></div>
+    </div>
+  </div>
+
+  <div class="part-card">
+    <div class="part-head" onclick="toggle(this)">
+      <div class="part-num" style="background:var(--color-background-info);color:var(--color-text-info)">3</div>
+      <div class="ptitle">Multiple matching</div>
+      <div class="pmeta">5 parlanti · 8 opzioni · Idee principali</div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="part-body">
+      <p>5 monologhi brevi (~30 sec) di parlanti diversi sullo stesso tema. Devi abbinare ciascun parlante a una delle 8 opzioni (3 sono extra).</p>
+      <h4>Cosa testa</h4>
+      <ul><li>Capire l'idea principale di ogni intervento</li><li>Distinguere opinioni e atteggiamenti simili ma diversi</li><li>Riconoscere parafrasature</li></ul>
+      <h4>Come prepararsi</h4>
+      <ul><li>Allenati ad abbinare parafrasature: le opzioni non usano le stesse parole dei parlanti</li><li>Pratica con 5 mini-interviste o estratti brevi su Cambridge</li></ul>
+      <div class="tip-box"><p><strong>Strategia:</strong> studia le 8 opzioni prima della prima riproduzione. Non assegnare definitivamente nella prima riproduzione — nella seconda conferma o correggi.</p></div>
+    </div>
+  </div>
+
+  <div class="part-card">
+    <div class="part-head" onclick="toggle(this)">
+      <div class="part-num" style="background:var(--color-background-info);color:var(--color-text-info)">4</div>
+      <div class="ptitle">Multiple choice (intervista/discussione)</div>
+      <div class="pmeta">1 audio lungo · 7 domande · 3 opzioni</div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="part-body">
+      <p>Un'intervista o una discussione tra due persone (~3–4 min). 7 domande a scelta multipla (A, B, C).</p>
+      <h4>Cosa testa</h4>
+      <ul><li>Comprensione dettagliata di un dialogo</li><li>Opinioni, accordo/disaccordo, cambiamenti di idee</li><li>Implicazioni e significati tra le righe</li></ul>
+      <h4>Come prepararsi</h4>
+      <ul><li>Ascolta interviste (BBC Radio 4, TED, podcast dibattito)</li><li>Presta attenzione ai segnali di accordo/disaccordo e ai cambi di prospettiva</li></ul>
+      <div class="tip-box"><p><strong>Strategia:</strong> attenzione ai distractor: le opzioni errate spesso contengono parole dell'audio usate in modo fuorviante. La risposta corretta quasi sempre parafrasa quanto detto.</p></div>
+    </div>
+  </div>
+</div>
+
+<div id="speaking" class="section">
+  <div class="skill-header">
+    <div class="skill-badge" style="background:var(--color-background-warning)">🎙️</div>
+    <div>
+      <h2>Speaking</h2>
+      <p>~14 minuti in coppia (o 22 min in trio) · 4 parti · 20% del punteggio<br>Valutato su: Grammar & Vocabulary, Discourse Management, Pronunciation, Interactive Communication.</p>
+    </div>
+  </div>
+
+  <div class="part-card">
+    <div class="part-head" onclick="toggle(this)">
+      <div class="part-num" style="background:var(--color-background-warning);color:var(--color-text-warning)">1</div>
+      <div class="ptitle">Interview</div>
+      <div class="pmeta">~2 minuti · Domande personali</div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="part-body">
+      <p>L'esaminatore ti fa domande personali su di te: dove vivi, studi, lavori, hobby, progetti futuri, esperienze passate.</p>
+      <h4>Argomenti tipici</h4>
+      <ul><li>La tua routine quotidiana e il tuo stile di vita</li><li>Interessi, sport, musica, cinema</li><li>Famiglia e amici</li><li>Studi o lavoro, ambizioni future</li><li>Piani e desideri per il futuro</li></ul>
+      <div class="tip-box"><p><strong>Strategia:</strong> non dare risposte monosillabiche. Ogni risposta dovrebbe avere 3–5 frasi: risposta + motivo + esempio o elaborazione. Usa una varietà di tempi verbali.</p></div>
+    </div>
+  </div>
+
+  <div class="part-card">
+    <div class="part-head" onclick="toggle(this)">
+      <div class="part-num" style="background:var(--color-background-warning);color:var(--color-text-warning)">2</div>
+      <div class="ptitle">Individual long turn</div>
+      <div class="pmeta">~4 minuti · Confronto di foto</div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="part-body">
+      <p>Ricevi 2 foto (il tuo partner ne riceve 2 diverse). Devi parlare per 1 minuto: confronti le foto e rispondi a una domanda specifica. Poi rispondi brevemente (~30 sec) alla domanda sul turno del tuo partner.</p>
+      <h4>Struttura del tuo minuto</h4>
+      <ul>
+        <li><strong>Descrizione rapida</strong>: 1–2 frasi per impostare la scena</li>
+        <li><strong>Confronto</strong>: usa comparativi e contrastivi (whereas, while, on the other hand, both…)</li>
+        <li><strong>Risposta alla domanda</strong>: es. "Which person is enjoying themselves more?" — ipotizza e motiva</li>
+        <li><strong>Specula</strong>: usa might, could, seem to, appear to — non affermare fatti certi</li>
+      </ul>
+      <h4>Linguaggio utile</h4>
+      <ul><li>"In the first photo I can see… whereas in the second…"</li><li>"Both images seem to show… however…"</li><li>"The person in the foreground appears to be…"</li><li>"I would imagine that… because…"</li></ul>
+      <div class="warn-box"><p>Non descrivere solo le foto senza confrontarle. Il task è confrontare e speculare, non elencare oggetti. Usare "I think" e "It seems" è incoraggiato — non puoi sapere con certezza.</p></div>
+    </div>
+  </div>
+
+  <div class="part-card">
+    <div class="part-head" onclick="toggle(this)">
+      <div class="part-num" style="background:var(--color-background-warning);color:var(--color-text-warning)">3</div>
+      <div class="ptitle">Collaborative task</div>
+      <div class="pmeta">~4 minuti · Discussione e decisione con il partner</div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="part-body">
+      <p>L'esaminatore vi mostra 5 immagini collegate a un tema e una domanda centrale (es. "How useful would these things be for improving community life?"). Prima discutete tutte le opzioni (~2 min), poi prendete una decisione insieme (~1 min).</p>
+      <h4>Struttura del task</h4>
+      <ul>
+        <li><strong>Fase 1 (~2 min)</strong>: commentate e valutate ogni opzione insieme</li>
+        <li><strong>Fase 2 (~1 min)</strong>: l'esaminatore vi chiede di scegliere la migliore opzione. Negoziate e concordate.</li>
+      </ul>
+      <h4>Linguaggio utile</h4>
+      <ul><li>Proporre: "What do you think about…?" / "Shall we start with…?"</li><li>Concordare: "I agree with you on that." / "That's a good point."</li><li>Dissentire con cortesia: "I see what you mean, but…" / "That's true, although…"</li><li>Concludere: "So we've decided that…" / "Let's go for… since…"</li></ul>
+      <div class="tip-box"><p><strong>Strategia:</strong> l'esaminatore valuta l'interazione, non solo le idee. Invita il tuo partner a parlare, mostra che ascolti, mantieni la discussione fluida. Non monopolizzare né stare in silenzio.</p></div>
+    </div>
+  </div>
+
+  <div class="part-card">
+    <div class="part-head" onclick="toggle(this)">
+      <div class="part-num" style="background:var(--color-background-warning);color:var(--color-text-warning)">4</div>
+      <div class="ptitle">Discussion</div>
+      <div class="pmeta">~4 minuti · Domande più ampie con l'esaminatore</div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="part-body">
+      <p>L'esaminatore espande il tema del Part 3 con domande più generali e astratte rivolte a entrambi i candidati. È una discussione a tre.</p>
+      <h4>Cosa aspettarsi</h4>
+      <ul><li>Domande su tendenze sociali, opinioni, esperienze personali legate al tema</li><li>Es. "Do you think local communities have changed in recent years?"</li><li>Opinioni contrastanti tra i candidati sono ben viste</li></ul>
+      <h4>Come rispondere bene</h4>
+      <ul><li>Dai opinioni motivate, non solo sì/no</li><li>Usa espressioni per opinioni: "In my view…", "From my perspective…", "I believe that…"</li><li>Usa strutture complesse: condizionali, passivi, reported speech</li></ul>
+      <div class="tip-box"><p><strong>Strategia:</strong> non avere paura di dissentire dall'esaminatore — mostrare pensiero critico è positivo. Se non capisci una domanda, chiedi di ripeterla: "Could you repeat that, please?" non penalizza.</p></div>
+    </div>
+  </div>
+</div>
+
+<div id="bring" class="section">
+  <div class="skill-header">
+    <div class="skill-badge" style="background:var(--color-background-secondary)">🎒</div>
+    <div>
+      <h2>Cosa portare il giorno dell'esame</h2>
+      <p>Arriva almeno 30 minuti prima dell'orario indicato. Il ritardo comporta l'esclusione dall'esame.</p>
+    </div>
+  </div>
+  <div class="bring-grid">
+    <div class="bring-card">
+      <div class="icon">🪪</div>
+      <h4>Documento d'identità valido</h4>
+      <ul>
+        <li>Passaporto (preferito)</li>
+        <li>Carta d'identità italiana (con foto)</li>
+        <li>Patente di guida (verifica col centro)</li>
+        <li>Deve corrispondere esattamente al nome registrato</li>
+      </ul>
+    </div>
+    <div class="bring-card">
+      <div class="icon">📋</div>
+      <h4>Conferma di iscrizione</h4>
+      <ul>
+        <li>Confirmation slip / Statement of Entry</li>
+        <li>Numero candidato (candidate number)</li>
+        <li>Ricevuta del pagamento (opzionale ma utile)</li>
+        <li>Verifica l'orario di ogni prova (non tutte nello stesso giorno)</li>
+      </ul>
+    </div>
+    <div class="bring-card">
+      <div class="icon">✏️</div>
+      <h4>Materiale da scrittura</h4>
+      <ul>
+        <li>2+ penne a sfera blu o nere</li>
+        <li>Matita HB per i foglietti ottica (Listening/Reading)</li>
+        <li>Gomma per la matita</li>
+        <li>No correttore bianco (usare una linea singola per cancellare)</li>
+      </ul>
+    </div>
+    <div class="bring-card">
+      <div class="icon">🚫</div>
+      <h4>Cosa NON portare in sala</h4>
+      <ul>
+        <li>Smartphone (deve essere spento o lasciato fuori)</li>
+        <li>Smartwatch o orologi digitali</li>
+        <li>Dizionari o vocabolari</li>
+        <li>Qualsiasi dispositivo elettronico</li>
+        <li>Materiale di studio o appunti</li>
+      </ul>
+    </div>
+  </div>
+  <div class="tip-box" style="margin-top:16px"><p><strong>Giorno dell'esame:</strong> Writing e Reading/Use of English si svolgono nello stesso giorno. Listening spesso lo stesso giorno (nel pomeriggio). Speaking si svolge in un giorno separato, spesso qualche giorno prima o dopo. Controlla il tuo Statement of Entry per le date esatte.</p></div>
+  <div class="warn-box" style="margin-top:10px"><p><strong>Speaking:</strong> non stai sostenendo un'interrogazione — stai dimostrando la tua competenza comunicativa. L'esaminatore non cerca la risposta "giusta". Pensa ad alta voce, sviluppa le idee, mantieni il contatto visivo.</p></div>
+</div>
+</div>
+
+<script>
+function show(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+function toggle(head) {
+  head.classList.toggle('open');
+  head.nextElementSibling.classList.toggle('open');
+}
+</script>
